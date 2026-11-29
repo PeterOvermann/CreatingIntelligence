@@ -22,11 +22,9 @@ on GPU acceleration.
 
 ### General Information
 
-* Website: https://creatingintelligence.org
-* Documentation: https://creatingintelligence.org/docs
+* Website and Documentation: https://creatingintelligence.org
 * Context for LLMs and AI agents: https://creatingintelligence.org/llms.txt
-* Release information: https://pypi.org/project/creating-intelligence/
-* Manuscript (PDF): https://creatingintelligence.org/CreatingIntelligence.pdf
+* Python release information: https://pypi.org/project/creating-intelligence/
 * Preprint: https://arxiv.org/abs/2606.31819
 
 
