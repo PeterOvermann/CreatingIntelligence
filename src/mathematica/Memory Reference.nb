@@ -60,7 +60,7 @@ Cell[BoxData[
     FontColor->GrayLevel[0]], "\n", "*)"}],
   FontSize->9]], "Code",
  CellLabel->
-  "In[310]:=",ExpressionUUID->"5425daa4-6e3b-41e0-a625-66dc2e1395d3"],
+  "In[115]:=",ExpressionUUID->"5425daa4-6e3b-41e0-a625-66dc2e1395d3"],
 
 Cell[BoxData[
  RowBox[{
@@ -102,7 +102,7 @@ $UserBaseDirectory/Applications/Memory.m\>\"", ",", "\n", "          ",
       "  ", "}"}]}]}], "]"}], ";"}]], "Input",
  CellOpen->False,
  CellLabel->
-  "In[311]:=",ExpressionUUID->"3055c467-ba9e-40a9-beea-d29ac82f8e5e"],
+  "In[116]:=",ExpressionUUID->"3055c467-ba9e-40a9-beea-d29ac82f8e5e"],
 
 Cell[BoxData[
  RowBox[{"(*", "\n", 
@@ -116,7 +116,7 @@ Cell[BoxData[
    RowBox[{"optimized", " ", 
     RowBox[{"version", "."}]}]}], "\n", "*)"}]], "Code",
  CellLabel->
-  "In[312]:=",ExpressionUUID->"bdec8a3d-005c-496b-9189-c923ec9dce36"],
+  "In[117]:=",ExpressionUUID->"bdec8a3d-005c-496b-9189-c923ec9dce36"],
 
 Cell[CellGroupData[{
 
@@ -136,7 +136,7 @@ Cell[BoxData[
        RowBox[{"mem", " ", "=", " ", 
         RowBox[{"<|", "|>"}]}], ",", " ", "NA", ",", " ", "PA", ",", " ", 
        "NB", ",", " ", "PB", ",", " ", 
-       RowBox[{"T", " ", "=", " ", "2"}], ",", " ", "residual", ",", " ", 
+       RowBox[{"T", " ", "=", " ", "3"}], ",", " ", "residual", ",", " ", 
        RowBox[{"matching", " ", "=", " ", 
         RowBox[{"{", "}"}]}], ",", "\n", "\t\t\t\t", "capacity", ",", " ", 
        "zero", ",", " ", "store", ",", " ", "retrieve", ",", " ", "clear", ",",
@@ -245,8 +245,8 @@ Cell[BoxData[
            "PA"}], "]"}]}]}], "]"}], ";", "\n", "\t\t\t", "\n", "\t\t", 
       RowBox[{"If", "[", 
        RowBox[{
-        RowBox[{"T", " ", "<", " ", "2"}], ",", " ", 
-        RowBox[{"T", " ", "=", " ", "2"}]}], "]"}], ";", "\n", "\n", "\t\t", 
+        RowBox[{"T", " ", "<", " ", "3"}], ",", " ", 
+        RowBox[{"T", " ", "=", " ", "3"}]}], "]"}], ";", "\n", "\n", "\t\t", 
       RowBox[{"(*", " ", 
        RowBox[{
         RowBox[{"Optional", " ", 
@@ -621,7 +621,7 @@ Cell[BoxData[
         RowBox[{"\"\<backend\>\"", " ", "->", " ", "\"\<Reference\>\""}]}], 
        "\n", "\t\t", "|>"}]}]}], "\n", "\t\t", "]"}]}], "\n"}]], "Code",
  CellLabel->
-  "In[313]:=",ExpressionUUID->"f88c9bb6-8dcd-40ec-aa7a-ed700c6a1183"]
+  "In[118]:=",ExpressionUUID->"f88c9bb6-8dcd-40ec-aa7a-ed700c6a1183"]
 }, Open  ]],
 
 Cell[CellGroupData[{
@@ -634,7 +634,7 @@ Cell[BoxData[
    RowBox[{"Memory", "::", "params"}], "  ", "=", 
    " ", "\"\<Invalid hyperparameters: `1`\>\""}], ";"}]], "Code",
  CellLabel->
-  "In[314]:=",ExpressionUUID->"e11707d0-434f-4c29-8eb9-4db390b95402"]
+  "In[119]:=",ExpressionUUID->"e11707d0-434f-4c29-8eb9-4db390b95402"]
 }, Open  ]],
 
 Cell[CellGroupData[{
@@ -730,7 +730,7 @@ first.\>\"", "]"}], ";", "\n", "        ",
   ";"}]], "Code",
  InitializationCell->False,
  CellLabel->
-  "In[315]:=",ExpressionUUID->"6f670fe4-d832-4db0-8bc3-5a310534b170"]
+  "In[120]:=",ExpressionUUID->"6f670fe4-d832-4db0-8bc3-5a310534b170"]
 }, Open  ]]
 }, Open  ]]
 },

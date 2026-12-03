@@ -30,8 +30,8 @@ def Memory(config: dict) -> dict:
         capacity = round((math.log(2.0) * NA * (NA - 1) * NB) / 
                          (PA * (PA - 1) * PB))
         
-    # Default pattern matching threshold
-    T = 1
+    # Default pattern matching threshold (minimum 3)
+    T = 3
     while (T < PA and 
            (capacity**2 * math.comb(PA, T) * 
             math.comb(NA - PA, PA - T) / 
@@ -42,7 +42,7 @@ def Memory(config: dict) -> dict:
     if config.get("threshold") is not None:
         T = round(config["threshold"] * PA)
     
-    T = max(2, T)
+    T = max(3, T)
 
     # Optional residual: the number of non-matching query elements that may
     # be absorbed as noise, in multiples of PA. NA means unlimited (the default).

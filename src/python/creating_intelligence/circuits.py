@@ -221,29 +221,18 @@ def matching_threshold(A_params, B_params):
     NA, PA = A_params
     NB, PB = B_params
 
-    if PA <= 2 or PB <= 0:
-        return max(2, PA)
+    # Minimum threshold 3, consistent with the memory backends
+    if PA <= 3 or PB <= 0:
+        return 3
 
     cap = memory_capacity(A_params, B_params)
-    T = 2
 
-    while T < PA and (
-        cap**2 *
-        math.comb(
-            PA,
-            T) *
-        math.comb(
-            NA -
-            PA,
-            PA -
-            T) /
-            math.comb(
-                NA,
-            PA)) >= 1:
+    T = 3
+    while T < PA and (cap**2 * math.comb(PA, T) * math.comb(NA - PA, PA - T)
+                      / math.comb(NA, PA)) >= 1:
         T += 1
 
     return T
-
 
 # Encoders and decoders
 

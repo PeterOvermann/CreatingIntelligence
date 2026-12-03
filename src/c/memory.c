@@ -61,7 +61,7 @@ static inline int ucmpfunc (const void * a, const void * b)
     return 0;
 	}
 	
-Set* Set_random( Set*A, int p) // fill s with p random bits (in place)
+Set* Set_random( Set*A, int p) // fill A with p random bits (in place)
 	{
 	srand_init();
 	
@@ -115,7 +115,7 @@ Set* Set_noise( Set*A, int elements)
 		A->p += elements;
 		if (A->p < 0) A->p = 0;
 		
-		for (int k = 0; k < A->p; k++) // random selection of s->p integers from Set t
+		for (int k = 0; k < A->p; k++) // random selection of A->p integers from Set t
 			{
 			int r = rand() % t->p;
 			A->a[k] = t->a[r];
@@ -166,7 +166,7 @@ Set *Set_copy(Set *A, Set *B) // Copy B to A
 	
 	
 // 	Union of A and B, stores the result in U
-// 	A, B and res need to have the same dimension
+// 	A, B and U need to have the same dimension
 
 Set *Set_union (Set *U, Set *A, Set *B)
 	{
@@ -364,8 +364,6 @@ static double overlap_probability(int n, int p, int v)
 // Uses auto-associative capacity if NA == NB and PA == PB,
 // otherwise the hetero-associative capacity
 
-// 	Pattern matching threshold T
-
 static int matching_threshold (int NA, int PA, int NB, int PB)
 	{
 	double icap; // Inverse of the memory capacity.
@@ -380,12 +378,12 @@ static int matching_threshold (int NA, int PA, int NB, int PB)
 	// Round the capacity, consistent with the other platforms.
 	icap = 1.0 / round(1.0 / icap);
 
-	for (int T = 2; T <= PA; T++)
+	for (int T = 3; T <= PA; T++)
 		if (overlap_probability(NA, PA, T) < icap*icap)
 			return T;
 
-	// Use PA as threshold if PA too small to satisfy the inequality (minimum 2).
-	return PA < 2 ? 2 : PA;
+	// Use PA as threshold if PA too small to satisfy the inequality (minimum 3).
+	return PA < 3 ? 3 : PA;
 	}
 
 // -------------------------------------------------------------------------- //
@@ -497,9 +495,9 @@ static int bitcount[] = {
 //	Bitpair addressing used for writing
 
 
-static byte *bitpair_alloc (byte ***M, int nb, int address)
+static byte *bitpair_alloc (byte ***M, int nb, uint64_t address)
 	{
-	int pg = (address / PAGE_SIZE) % PAGE_COUNT;
+	int pg = (int)((address / PAGE_SIZE) % PAGE_COUNT);
 	
 	byte **page = M[pg];
 
@@ -516,11 +514,10 @@ static byte *bitpair_alloc (byte ***M, int nb, int address)
 
 //	Bitpair addressing used for retrieval
 
-static byte *bitpair_address (byte ***M, int address)
+static byte *bitpair_address (byte ***M, uint64_t address)
 	{
 	// Designed to wrap around for very large memory spaces.
-	int pg = (address / PAGE_SIZE) % PAGE_COUNT;
-	
+	int pg = (int)((address / PAGE_SIZE) % PAGE_COUNT);
 	byte **page = M[pg];
 	
 	if (! page) return (byte*)0;
@@ -643,7 +640,7 @@ void Memory_write (Memory *self, Set *A, Set *B)
 	
 	for (int i = 1; i < A->p; i++ ) for (int j = 0; j < i; j++ )
 		{
-		int addr = A->a[j] + A->a[i]*(A->a[i]-1) / 2;
+		uint64_t addr = (uint64_t)A->a[j] + (uint64_t)A->a[i] * (uint64_t)(A->a[i] - 1) / 2;
 		byte *L = bitpair_alloc(self->M, self->Bdimension, addr);
 #ifdef FORGETTING
 		// Stochastic decay, maintaining a density of 0.5 per hidden node.
@@ -657,7 +654,7 @@ void Memory_write (Memory *self, Set *A, Set *B)
 		// Stochastic memory decay, "blindly" clearing bits
 		if (connections > nb/2)
 			{
-			int attempts = 2*(connections + A->p + 1) - nb;
+			int attempts = 2*(connections + B->p + 1) - nb;
 			for (int a = 0; a < attempts; a++)
 				bit_clear(L, rand() % nb);
 			};
@@ -670,7 +667,7 @@ void Memory_write (Memory *self, Set *A, Set *B)
 
 
 
-//	K-winners-takes-all
+//	K-winners-take-all
 // 	Finds the k-th rank value in response
 //	Uses an O(N) percentile algorithm
 // 	This is faster than quicksort or quickselect
@@ -687,7 +684,7 @@ static void kwta (int k, int ny, int *r, int threshold, Set *y)
 	for (int i = 0; i < ny; i++ ) tally[r[i]] ++;
 
 	// Find the k-th largest value in response (k = Bpopulation)
-	int rankedmax = 1, cumulative = 0;
+	int rankedmax = 0, cumulative = 0;
 		
 	for (int i = max; 0 < i; i-- )
 		if ((cumulative += tally[i]) >= k)
@@ -697,13 +694,10 @@ static void kwta (int k, int ny, int *r, int threshold, Set *y)
 		
 	y->p = 0;
 		
-	if (rankedmax >= threshold )
+	if (rankedmax > 0 && rankedmax >= threshold )
 		for (int i = 0; i < ny; i++)
 			if (r[i] >= rankedmax) y->a[y->p++] = i;
 			
-	// Assertion
-	if (0 < y->p && y->p < k) printf("assertion failure: y->p = %d\n", y->p);
-
 	free(tally);
 	}
 
@@ -713,7 +707,7 @@ static void kwta (int k, int ny, int *r, int threshold, Set *y)
 Set* Memory_read (Memory *self, Set *A, Set *Y)
 	{
 	// Autocorrect potential user error.
-	if (self->T < 2) self->T = 2;
+	if (self->T < 3) self->T = 3;
 
 	// Initialize dynamic data structures that depend on the population of A.
 
@@ -769,7 +763,8 @@ Set* Memory_read (Memory *self, Set *A, Set *Y)
 		for (int i = 1; i < P; i++ )
 			for (int j = 0; j < i; j++)
 				{
-				unsigned int addr = X->a[j] + X->a[i]*(X->a[i]-1) / 2;
+				uint64_t addr = (uint64_t)X->a[j] +
+					(uint64_t)X->a[i] * (uint64_t)(X->a[i] - 1)/2;
 				byte* L = bitpair_address(self->M, addr);
 			
 				if (L) // Null pointer if this address has not been written to
@@ -819,7 +814,7 @@ Set* Memory_read (Memory *self, Set *A, Set *Y)
 		// Step 8: Convergence test.
 		
 		// Find the max number h of elements that contribute at least h - 1
-		// Using qsort has no performance penality in this routine.
+		// Using qsort has no performance penalty in this routine.
 		for (int i = 0; i < P; i++) Ws[i] = W[i];
 		qsort(Ws, P, sizeof(unsigned int), ucmpfunc);	
 		int h = P;

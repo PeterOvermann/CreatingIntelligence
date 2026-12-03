@@ -197,8 +197,8 @@ class="sidebar-icon">π</span>permutation</a></li>
 <span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        capacity <span class="op">=</span> <span class="bu">round</span>((math.log(<span class="fl">2.0</span>) <span class="op">*</span> NA <span class="op">*</span> (NA <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> NB) <span class="op">/</span> </span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>                         (PA <span class="op">*</span> (PA <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> PB))</span>
 <span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        </span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Default pattern matching threshold</span></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    T <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Default pattern matching threshold (minimum 3)</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>    T <span class="op">=</span> <span class="dv">3</span></span>
 <span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> (T <span class="op">&lt;</span> PA <span class="kw">and</span> </span>
 <span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>           (capacity<span class="op">**</span><span class="dv">2</span> <span class="op">*</span> math.comb(PA, T) <span class="op">*</span> </span>
 <span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>            math.comb(NA <span class="op">-</span> PA, PA <span class="op">-</span> T) <span class="op">/</span> </span>
@@ -209,7 +209,7 @@ class="sidebar-icon">π</span>permutation</a></li>
 <span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> config.get(<span class="st">&quot;threshold&quot;</span>) <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
 <span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>        T <span class="op">=</span> <span class="bu">round</span>(config[<span class="st">&quot;threshold&quot;</span>] <span class="op">*</span> PA)</span>
 <span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    T <span class="op">=</span> <span class="bu">max</span>(<span class="dv">2</span>, T)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>    T <span class="op">=</span> <span class="bu">max</span>(<span class="dv">3</span>, T)</span>
 <span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Optional residual: the number of non-matching query elements that may</span></span>
 <span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>    <span class="co"># be absorbed as noise, in multiples of PA. NA means unlimited (the default).</span></span>

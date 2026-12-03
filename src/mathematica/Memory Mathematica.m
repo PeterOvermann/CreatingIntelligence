@@ -27,7 +27,7 @@ See "Memory Reference.nb" for a plain reference implementation.
 
 Memory[config_Association] :=
 
-	Module[ {mem = <||>, NA, PA, NB, PB, T = 2, residual, capacity, zero,
+	Module[ {mem = <||>, NA, PA, NB, PB, T = 3, residual, capacity, zero,
 		store, retrieve, matching = {}, clear, memorycount, accumulate},
 			
 		{NA, PA} = config["A_parameters"];
@@ -49,7 +49,7 @@ Memory[config_Association] :=
 		If[KeyExistsQ[config, "threshold"] && NumberQ[config["threshold"]],
 			T = Round[config["threshold"] * PA]];
 			
-		If[T < 2, T = 2];
+		If[T < 3, T = 3];
 
 		(* Optional residual: the number of non-matching query elements 
 			that may be absorbed as noise, in multiples of PA. 

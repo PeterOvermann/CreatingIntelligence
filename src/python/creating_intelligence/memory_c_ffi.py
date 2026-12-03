@@ -126,7 +126,13 @@ def Memory(config: dict) -> dict:
     residual = lib.Memory_get_residual(M)
 
     def _make_cset(data_list, dimension):
-        """Creates a CSet and holds the underlying array reference to prevent garbage collection."""
+        """Creates a CSet and holds the underlying array reference to prevent
+        garbage collection.
+
+        data_list must be sorted, duplicate-free and within 1..dimension; this
+        is not checked here. Unsorted input silently corrupts storage and 
+        retrieval in the C backend (but not in the Python backend).
+        """
         length = len(data_list)
         shifted_data = [x - 1 for x in data_list]
         arr = (ctypes.c_int * length)(*shifted_data)
