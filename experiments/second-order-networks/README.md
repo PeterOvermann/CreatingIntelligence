@@ -3,7 +3,7 @@
 A second-order binary associative network, viewed from the perspective of topological memory. Here, every input
 element, rather than every pair of input elements, addresses a memory set. 
 
-Unlike classical Willshaw nets, this implementation adopts the retrieval
+Enhancing classical Willshaw nets, this implementation adopts the retrieval
 algorithm of topological memory, in particular the kWTA selection with cutoff,
 and iterative refinement.
 
