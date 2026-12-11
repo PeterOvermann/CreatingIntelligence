@@ -57,7 +57,7 @@ static void print_help(void)
 	printf("Memory count (bits)\n");
 	printf("   memorycount\n\n");
 
-	printf("Reset the memory to its initial state)\n");
+	printf("Reset the memory to its initial state\n");
 	printf("   clear\n\n");
 
 	printf("End process\n");

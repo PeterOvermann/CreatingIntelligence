@@ -260,7 +260,10 @@ def Memory(config: dict) -> dict:
         return sum(np.sum(v) for v in mem.values())
 
     def clear():
+        # Reset to the initial state.
+        nonlocal last_matching
         mem.clear()
+        last_matching = []
 
     return {
         "A_parameters": (NA, PA),
