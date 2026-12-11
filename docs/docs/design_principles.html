@@ -568,10 +568,11 @@ class="sidebar-icon">π</span>permutation</a></li>
         or an <code>Association</code> in Mathematica) and returns a
         dispatch dictionary: a dictionary of properties and functions,
         typically including the component’s <code>function</code> and a
-        <code>clear</code> destructor. State lives in closures inside
-        the factory, captured by the returned functions, not in objects.
-        The same pattern runs through all layers: <code>Circuit</code>,
-        components, plugins and the <code>Memory</code> backend.</p>
+        <code>clear</code> method that resets it to its initial state.
+        State lives in closures inside the factory, captured by the
+        returned functions, not in objects. The same pattern runs
+        through all layers: <code>Circuit</code>, components, plugins
+        and the <code>Memory</code> backend.</p>
         <h3 id="no-class-hierarchies">No class hierarchies</h3>
         <p>There are no classes and no inheritance. Variants are created
         by passing a different configuration or plugin to the same

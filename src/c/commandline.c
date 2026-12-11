@@ -57,6 +57,9 @@ static void print_help(void)
 	printf("Memory count (bits)\n");
 	printf("   memorycount\n\n");
 
+	printf("Reset the memory to its initial state)\n");
+	printf("   clear\n\n");
+
 	printf("End process\n");
 	printf("   quit\n");
 	}
@@ -148,6 +151,10 @@ int main(int argc, char *argv[])
 		// Matching elements from the last retrieval (or an empty line).
 		else if ( strcmp(inputline, "matching\n") == 0)
 			{ Set_print(Memory_get_matching(H), 1); printf("\n"); fflush(stdout);}
+
+		// Reset to the initial state (no output, like store).
+		else if ( strcmp(inputline, "clear\n") == 0)
+			Memory_clear(H);
 
 		else if ( strcmp(inputline, "quit\n") == 0)
 			return 0;

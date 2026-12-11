@@ -41,7 +41,11 @@ DLLEXPORT void TAMclearmatching(void *m)
 DLLEXPORT int TAMmemory(void *m)
 	{ return Memory_count ( (Memory*) m); }
 
-DLLEXPORT void TAMfree(void *m) 
+// Reset to the initial state; the memory stays usable.
+DLLEXPORT void TAMclear(void *m)
+	{ Memory_clear((Memory*) m); }
+
+DLLEXPORT void TAMfree(void *m)
 	{ Memory_free((Memory*) m); }
 				
 DLLEXPORT void TAMwrite(void *m, int *Abits, int Apop, int *Bbits, int Bpop)

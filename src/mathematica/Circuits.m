@@ -271,7 +271,8 @@ codec[config_Association] := Module[ {f, n, p, lex, T},
 		
 		];
 		
-	<| "label" -> "SYM", "function" -> f, "clear" :> lex["KeyDropAll"] |>
+	<| "label" -> "SYM", "function" -> f, 
+		"clear" :> (lex["KeyDropAll"]; lex["Insert", Null -> {}]) |>
 	]
 
 
@@ -325,7 +326,8 @@ category[config_Association] := Module[ {f, n, p, K, partitionsize, lex, T},
 		
 		];
 		
-	<| "label" -> "CAT", "function" -> f, "clear" :> lex["KeyDropAll"] |>
+	<| "label" -> "CAT", "function" -> f, 
+		"clear" :> (lex["KeyDropAll"]; lex["Insert", Null -> {}]) |>
 	]
 
 
@@ -364,7 +366,8 @@ binning[config_Association] := Module[ {f, n, p, lex, T},
 			_, Sort[bins]]
 		];
 		
-	<| "label" -> "BIN", "function" -> f, "clear" :> lex["KeyDropAll"] |>
+	<| "label" -> "BIN", "function" -> f, 
+		"clear" :> (lex["KeyDropAll"]; lex["Insert", Null -> {}]) |>
 	]		
 
 
@@ -572,8 +575,10 @@ delay[config_Association] :=
 		Sequence @@ MultisetBlockSplit[Xdec, dims2]
 		];
 
-	Join[ plugin, <| "function" -> f, "checks" -> {"arginp", "argout", "totaldim"},
-		"fill" -> 13 |>]	
+	Join[ plugin, <| "function" -> f, 
+		"checks" -> {"arginp", "argout", "totaldim"}, "fill" -> 13 |>, 
+		<| "clear" :> (Xstate = {}) |>
+		]	
 	]
 
 
@@ -724,8 +729,7 @@ temporal[config_Association] :=
 	Module[ {f, M, plugin, decay, decimation, label, size,
 		limititem, limitcontext, abscapacity, learning = False,
 		paramsA, paramsB, contextdims, Nitem, Pitem, Ncontext, Pcontext,
-		
-			Xstate = {}, Xcontext = {}},
+		Xstate = {}, Xcontext = {}},
 
 	plugin = Lookup[config, "plugin", replacement][
 		Join[config, <|"receive_blocks" -> config["send_blocks"]|>]];
@@ -814,129 +818,9 @@ temporal[config_Association] :=
 		];
 
 	Join[ plugin, <| "function" -> f, "checks" -> {"dimfirst", "oneout"},
-		"shape" -> "square", "label"->label, "size" -> size, "fill" -> 14 |>, M]	
+		"shape" -> "square", "label"->label, "size" -> size, "fill" -> 14 |>, M,
+		<| "clear" :> (Xstate = Xcontext = {}; learning=False; M["clear"]) |>]	
 	]
-
-
-(*
-
-EXPERIMENTAL
-
-Chunking memory component.
-Same temporal integration as "temporal", but sends the chunk instead of the
-prediction. Each input is integrated into the state, and the next input is
-predicted from the state. The chunk closes as soon as its continuation is
-open: when the prediction is not a single item (empty or a superposition),
-or when the state holds capacity items, the state is sent as the completed
-chunk, including the current input, and the next input starts a new chunk.
-A completed chunk is thus sent one step before the input that would have
-contradicted the prediction. If an input contradicts a single-item
-prediction (a surprise), the state is sent as the completed chunk without
-the input, and the input starts the new chunk. The first item of a chunk
-enters through a fixed permutation of its own (the start route), so that
-no chunk code is contained in a longer one.
-With latch (default), empty input gives empty output and leaves the component
-unchanged (event-driven). Without latch, empty input skips the surprise test
-and goes to the update rule; the rest of the step is unchanged.
-*)
-
-chunker[config_Association] := 
-	Module[ {f, M, plugin, dims, params, pop, decay, decimation, 
-			absratelimit, abscapacity, latch, sigma, start, 
-			Xstate = {}, Xkey = {}, Xdec, prediction = {}},
-
-	plugin = Lookup[config, "plugin", permutation][config];
-
-	dims = First /@ config["receive_blocks"];
-	params = Plus @@ config["receive_blocks"];
-	pop  = Last[params];
-	
-	(* Limit size of query pattern. Default: unlimited. *)			
-	absratelimit = Round[pop * Lookup[config, "rate_limit", Total[dims]/pop]];	
-	(* Pre-integration decay (leak rate). *)			
-	decay = Lookup[config, "decay", 0];
-	(* Temporal capacity. *)
-	abscapacity = Round[ pop * Lookup[config, "capacity", 1]];				
-	(* Proportional stochastic subsampling for memory query. *)
-	decimation = Lookup[config, "decimate", 1];
-	(* Latch: empty input leaves the component unchanged. *)
-	latch = Lookup[config, "latch", True];
-	
-	(* Start route: the first item of a chunk enters through its own fixed
-	   permutation, so that no chunk code is contained in a longer one. *)
-	sigma = RandomSample[Range[First[params]]];
-	start[x_List] := Sort[Sign[x] * sigma[[Abs[x]]]];
-	
-	(* Xstate: the open chunk (empty: none). Xkey: the state the last
-	   prediction was made from, the key for learning the next input. *)
-
-	(* Memory with identical input and output parameters. *)
-	M = Memory[Join[config, 
-		<| "A_parameters" -> params, "B_parameters" -> params |> ]];	
-
-
-	f[blocks__List] := Module[ {X, Xnormal, chunk = {}},
-		
-		X = MultisetBlockJoin[ {blocks}, dims];
-		
-		(* Latch: empty input gives empty output, no learning, no state update. *)
-		If[X === {} && latch, Return[Unevaluated[Sequence @@ (({} &) /@ dims)]]];
-		
-		(* Rate limiting equally applies to positive and negative elements *)
-		If[Length[X] > absratelimit, 
-			X = Sort[RandomSample[X, absratelimit]]]; 
-
-		(* Pre-integration stochastic decay. *)
-		If[decay > 0, Xstate = 
-			Sort[RandomSample[Xstate, Floor[(1 - decay) * Length[Xstate]]]]];
-
-		Xnormal = ResolveNormal[X];
-
-		(* Always learn. *)
-		M["store"][Xkey, Xnormal];
-
-		If[ Xstate === {} || (X =!= {} && prediction =!= Xnormal),
-			(* No open chunk, or a surprise (the input contradicts a
-			   single-item prediction): emit the open chunk, if any, without
-			   the input, and start a new chunk with the input. Empty input
-			   (only without latch) is never a surprise: it goes to the
-			   update rule. *)
-			chunk = ResolveNormal[Xstate];
-			Xstate = start[X],
-			
-			(* Temporal integration via update rules. *)
-			Xstate = plugin["updaterule"][X, Xstate]
-			];
-
-		(* Proportional multiset subsampling applied to the integrated state,
-		 to break symmetry during retrieval. *)
-		Xdec = Xstate;
-		If[decimation < 1,  
-			Xdec = Sort[RandomSample[Xdec, Floor[decimation * Length[Xdec]]]]]; 
-
-		(* Predict next token. *)
-		prediction = M["retrieve"][ResolveNormal[Xdec]];
-		Xkey = ResolveNormal[Xstate];
-
-		(* Open continuation (not a single item) or capacity reached: emit
-		   the chunk including the input; the next input starts a new chunk.
-		   Not in a step that already emitted a chunk (surprise); then the
-		   new one-item chunk closes at the next input. *)
-		If[chunk === {} && 
-			(Length[prediction] != pop || Length[Xstate] >= abscapacity),
-			chunk = ResolveNormal[Xstate];
-			Xstate = {}
-			];
-
-		Sequence @@ MultisetBlockSplit[chunk, dims]
-		];
-
-	Join[ plugin, <| "function" -> f, 
-		"label" -> "["<> plugin["label"] <> "]",
-		"checks" -> {"arginp", "argout", "ident"},
-		"shape" -> "square", "fill" -> 14 |>, M]	
-	]
-
 
 
 (*
@@ -1088,7 +972,8 @@ predictor[config_Association] :=
 
 	Join[ <| "function" -> f, "checks" -> {"dimfirst", "oneout"}, 
 		"shape" -> "square", "fill" -> 11, "size" -> 18,
-		"label" -> "\[FilledRightTriangle]\[FilledRightTriangle]" |>, M]
+		"label" -> "\[FilledRightTriangle]\[FilledRightTriangle]" |>, M,
+		<| "clear" :> (X = prediction = {}; M["clear"]) |>]
 	]
 
 
@@ -1175,8 +1060,7 @@ shared[config_Association] :=
 	If[ MissingQ[sub], Message[Circuit::circuit, name]; Return[<||>]];
 
 	sub["label"] = name;
-
-	KeyDrop[sub, "clear"] (* Do not propagate "clear". *)
+	sub
 	]
 
 
@@ -1756,7 +1640,12 @@ Circuit[expr_] := Module[
 			]
 		];	
 
-	clear := Scan[#["clear"]&, nodes];
+	clear := ( 
+		Scan[#["clear"]&, nodes];
+		tick = 0;
+		currentstate = Map[{} &, currentstate];
+		nextstate = <||>
+		);
 			
 	(* Assemble dispatch association. *)
 	

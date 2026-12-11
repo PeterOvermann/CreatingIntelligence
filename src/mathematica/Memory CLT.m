@@ -73,7 +73,8 @@ Memory[config_Association] :=
 			If[ str === "", {}, ToExpression /@ StringSplit[str]]
 			];
 
-		clear := KillProcess[process];
+		(* Reset to the initial state. *)
+		clear := (WriteLine[process, "clear"];);
 		memorycount := (WriteLine[process, "memorycount"]; 
 								ToExpression[ReadLine[process]]);
 

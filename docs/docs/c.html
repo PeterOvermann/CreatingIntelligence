@@ -264,20 +264,24 @@ class="sidebar-icon">π</span>permutation</a></li>
 <span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> Memory_clear_matching <span class="op">(</span>Memory<span class="op">*);</span></span>
 <span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="co">//  Destructor</span></span>
-<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> Memory_free <span class="op">(</span>Memory<span class="op">*);</span></span>
-<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a><span class="co">//  Store A -&gt; B</span></span>
-<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> Memory_write <span class="op">(</span>Memory<span class="op">*,</span> Set<span class="op">*</span>A<span class="op">,</span> Set<span class="op">*</span>B<span class="op">);</span></span>
-<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a><span class="co">//  Retrieve Y with query pattern A</span></span>
-<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a>Set <span class="op">*</span>Memory_read <span class="op">(</span>Memory<span class="op">*,</span> Set<span class="op">*</span>A<span class="op">,</span> Set<span class="op">*</span>Y<span class="op">);</span></span>
-<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a><span class="co">// Number of &quot;1&quot; bits in memory</span></span>
-<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a><span class="dt">int64_t</span> Memory_count <span class="op">(</span>Memory<span class="op">*);</span></span>
-<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a>                                    </span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a><span class="co">//  Reset to the initial state: erase all stored associations and the</span></span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a><span class="co">//  matching elements. Keeps hyperparameters, threshold and residual.</span></span>
+<span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> Memory_clear <span class="op">(</span>Memory<span class="op">*);</span></span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a><span class="co">//  Destructor</span></span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> Memory_free <span class="op">(</span>Memory<span class="op">*);</span></span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a><span class="co">//  Store A -&gt; B</span></span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> Memory_write <span class="op">(</span>Memory<span class="op">*,</span> Set<span class="op">*</span>A<span class="op">,</span> Set<span class="op">*</span>B<span class="op">);</span></span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a><span class="co">//  Retrieve Y with query pattern A</span></span>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a>Set <span class="op">*</span>Memory_read <span class="op">(</span>Memory<span class="op">*,</span> Set<span class="op">*</span>A<span class="op">,</span> Set<span class="op">*</span>Y<span class="op">);</span></span>
 <span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a><span class="co">// End of file</span></span></code></pre></div>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a><span class="co">// Number of &quot;1&quot; bits in memory</span></span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a><span class="dt">int64_t</span> Memory_count <span class="op">(</span>Memory<span class="op">*);</span></span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a>                                    </span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a><span class="co">// End of file</span></span></code></pre></div>
         <h2 id="memory.c">memory.c</h2>
         <p>See the <a
         href="https://github.com/PeterOvermann/CreatingIntelligence">GitHub</a>

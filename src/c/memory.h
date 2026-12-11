@@ -106,6 +106,10 @@ Set *Memory_get_matching (Memory*);
 void Memory_clear_matching (Memory*);
 
 
+//	Reset to the initial state: erase all stored associations and the
+//	matching elements. Keeps hyperparameters, threshold and residual.
+void Memory_clear (Memory*);
+
 //	Destructor
 void Memory_free (Memory*);
 

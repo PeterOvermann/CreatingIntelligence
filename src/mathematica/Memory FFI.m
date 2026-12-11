@@ -27,7 +27,7 @@ Memory[config_Association] :=
 	Module[ 
 		{M, NA, PA, NB, PB, T, new, setthreshold, getthreshold, setresidual,
 		getresidual, getmatching, clearmatching, memory, read, write, store, 
-		retrieve, matching, free, clear, memorycount},
+		retrieve, matching, free, reset, clear, memorycount},
 
 		new = ForeignFunctionLoad["TAM", "TAMnew", 
 			{"CInt", "CInt", "CInt", "CInt"} -> "OpaqueRawPointer"];
@@ -61,6 +61,9 @@ Memory[config_Association] :=
 		read = ForeignFunctionLoad["TAM", "TAMread", 
 			{"OpaqueRawPointer", "RawPointer"::["CInt"], "CInt", 
 			"RawPointer"::["CInt"], "RawPointer"::["CInt"]} -> "Void"];
+
+		reset = ForeignFunctionLoad["TAM", "TAMclear", 
+			{"OpaqueRawPointer"} -> "Void"];
 
 		free = ForeignFunctionLoad["TAM", "TAMfree", 
 			{"OpaqueRawPointer"} -> "Void"];
@@ -113,7 +116,7 @@ Memory[config_Association] :=
 			RawMemoryImport[X, {"List", RawMemoryRead[Xn]}]
 			];
 		
-		clear := free[M];
+		clear := reset[M]; (* Reset to the initial state. *)
 		memorycount := memory[M];
 		
 		<|
@@ -129,6 +132,7 @@ Memory[config_Association] :=
 			"backend" -> "C_FFI"
 		|>
 		]
+
 
 
 Memory::params  = "Invalid hyperparameters: `1`";

@@ -90,7 +90,7 @@ Properties of the output dictionary:
 | Property  | Description |
 |:------------|:------------------------------------------------|
 | `function`      |   the circuit's  function interface  |
-| `clear` |  circuit destructor function |
+| `clear` |  resets the circuit to its initial state, embedded circuits included |
 | `receive_blocks` |  list of hyperparameters [N,P] per input component  |
 | `send_blocks` |  list of hyperparameters [N,P] per output component  |
 | `nodes` |  internal configuration details  |
@@ -159,7 +159,7 @@ Properties of the output dictionary:
 | `retrieve` | read from memory  |
 | `memorycount` |   memory usage (bits)  |
 | `backend` |   backend version identifier  |
-| `clear` |   destructor function  |
+| `clear` |   reset the memory to its initial state  |
 
 This framework includes multiple, functionally equivalent implementations of the 
 Topological Associative Memory backend.  By default, a performance-optimized  version

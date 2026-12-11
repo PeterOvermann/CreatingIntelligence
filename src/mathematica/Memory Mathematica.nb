@@ -3,10 +3,10 @@
 NotebookFileLineBreakTest
 NotebookFileLineBreakTest
 NotebookDataPosition[         0,          0]
-NotebookDataLength[     31983,        775]
-NotebookOptionsPosition[     29738,        715]
-NotebookOutlinePosition[     30779,        749]
-CellTagsIndexPosition[     30736,        746]
+NotebookDataLength[     32071,        777]
+NotebookOptionsPosition[     29826,        717]
+NotebookOutlinePosition[     30867,        751]
+CellTagsIndexPosition[     30824,        748]
 WindowFrame->Normal*)
 
 (* Beginning of Notebook Content *)
@@ -60,7 +60,7 @@ Cell[BoxData[
     FontColor->GrayLevel[0]], "\n", "*)"}],
   FontSize->9]], "Code",
  CellLabel->
-  "In[121]:=",ExpressionUUID->"5425daa4-6e3b-41e0-a625-66dc2e1395d3"],
+  "In[747]:=",ExpressionUUID->"5425daa4-6e3b-41e0-a625-66dc2e1395d3"],
 
 Cell[BoxData[
  RowBox[{
@@ -102,7 +102,7 @@ $UserBaseDirectory/Applications/Memory.m\>\"", ",", "\n", "          ",
       "  ", "}"}]}]}], "]"}], ";"}]], "Input",
  CellOpen->False,
  CellLabel->
-  "In[122]:=",ExpressionUUID->"3055c467-ba9e-40a9-beea-d29ac82f8e5e"],
+  "In[748]:=",ExpressionUUID->"3055c467-ba9e-40a9-beea-d29ac82f8e5e"],
 
 Cell[BoxData[
  RowBox[{"(*", "\n", 
@@ -115,7 +115,7 @@ Cell[BoxData[
     "reference", " ", 
    RowBox[{"implementation", "."}]}], "\n", "*)"}]], "Code",
  CellLabel->
-  "In[123]:=",ExpressionUUID->"dbd4e409-ddbe-4a97-b4aa-9983f4013a43"],
+  "In[749]:=",ExpressionUUID->"dbd4e409-ddbe-4a97-b4aa-9983f4013a43"],
 
 Cell[CellGroupData[{
 
@@ -567,7 +567,9 @@ Cell[BoxData[
        RowBox[{"(", 
         RowBox[{
          RowBox[{"mem", " ", "=", " ", 
-          RowBox[{"<|", "|>"}]}], ";"}], ")"}]}], ";", "\n", "\t\t", 
+          RowBox[{"<|", "|>"}]}], ";", " ", 
+         RowBox[{"matching", " ", "=", " ", 
+          RowBox[{"{", "}"}]}], ";"}], ")"}]}], ";", "\n", "\t\t", 
       RowBox[{"memorycount", " ", ":=", " ", 
        RowBox[{"Total", "[", 
         RowBox[{
@@ -600,7 +602,7 @@ Cell[BoxData[
         RowBox[{"\"\<backend\>\"", " ", "->", " ", "\"\<Mathematica\>\""}]}], 
        "\n", "\t\t", "|>"}]}]}], "\n", "\t\t", "]"}]}]}]], "Code",
  CellLabel->
-  "In[124]:=",ExpressionUUID->"8989dae4-703d-4e5e-b6d1-d51f5c1de4ab"]
+  "In[750]:=",ExpressionUUID->"8989dae4-703d-4e5e-b6d1-d51f5c1de4ab"]
 }, Open  ]],
 
 Cell[CellGroupData[{
@@ -613,7 +615,7 @@ Cell[BoxData[
    RowBox[{"Memory", "::", "params"}], "  ", "=", 
    " ", "\"\<Invalid hyperparameters: `1`\>\""}], ";"}]], "Code",
  CellLabel->
-  "In[125]:=",ExpressionUUID->"e11707d0-434f-4c29-8eb9-4db390b95402"]
+  "In[751]:=",ExpressionUUID->"e11707d0-434f-4c29-8eb9-4db390b95402"]
 }, Open  ]],
 
 Cell[CellGroupData[{
@@ -709,7 +711,7 @@ first.\>\"", "]"}], ";", "\n", "        ",
   ";"}]], "Code",
  InitializationCell->False,
  CellLabel->
-  "In[126]:=",ExpressionUUID->"6f670fe4-d832-4db0-8bc3-5a310534b170"]
+  "In[752]:=",ExpressionUUID->"6f670fe4-d832-4db0-8bc3-5a310534b170"]
 }, Open  ]]
 }, Open  ]]
 },
@@ -758,15 +760,15 @@ Cell[4081, 106, 529, 11, 158, "Code",ExpressionUUID->"dbd4e409-ddbe-4a97-b4aa-99
 Cell[CellGroupData[{
 Cell[4635, 121, 113, 2, 66, "Subsection",ExpressionUUID->"de7fdeff-8a5f-410d-aeff-40fd9ee0026b",
  InitializationCell->True],
-Cell[4751, 125, 20748, 477, 3009, "Code",ExpressionUUID->"8989dae4-703d-4e5e-b6d1-d51f5c1de4ab"]
+Cell[4751, 125, 20836, 479, 3009, "Code",ExpressionUUID->"8989dae4-703d-4e5e-b6d1-d51f5c1de4ab"]
 }, Open  ]],
 Cell[CellGroupData[{
-Cell[25536, 607, 85, 0, 66, "Subsection",ExpressionUUID->"94c6417d-bd6a-45ea-9d3e-c96107be810c"],
-Cell[25624, 609, 234, 6, 63, "Code",ExpressionUUID->"e11707d0-434f-4c29-8eb9-4db390b95402"]
+Cell[25624, 609, 85, 0, 66, "Subsection",ExpressionUUID->"94c6417d-bd6a-45ea-9d3e-c96107be810c"],
+Cell[25712, 611, 234, 6, 63, "Code",ExpressionUUID->"e11707d0-434f-4c29-8eb9-4db390b95402"]
 }, Open  ]],
 Cell[CellGroupData[{
-Cell[25895, 620, 86, 0, 66, "Subsection",ExpressionUUID->"a7db9f41-542d-425e-a292-4722fec2c964"],
-Cell[25984, 622, 3726, 89, 680, "Code",ExpressionUUID->"6f670fe4-d832-4db0-8bc3-5a310534b170",
+Cell[25983, 622, 86, 0, 66, "Subsection",ExpressionUUID->"a7db9f41-542d-425e-a292-4722fec2c964"],
+Cell[26072, 624, 3726, 89, 680, "Code",ExpressionUUID->"6f670fe4-d832-4db0-8bc3-5a310534b170",
  InitializationCell->False]
 }, Open  ]]
 }, Open  ]]

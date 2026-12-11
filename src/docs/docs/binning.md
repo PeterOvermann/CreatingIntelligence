@@ -16,6 +16,7 @@ See also: https://creatingintelligence.org/#sparse-distributed-representations
 - Uses the auto-associative pattern matching threshold to determine similarity.
 - Assigns and returns bin numbers 1,2,...
 - Maintains a globally shared mapping for each hyperparameter combination [N, P].
+  Clearing a circuit erases this mapping for all circuits that share it.
 
 
 

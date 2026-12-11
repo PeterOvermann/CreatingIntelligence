@@ -1,4 +1,4 @@
-# Generated from main on 2026-12-03
+# Generated from main on 2026-12-11
 
 # Source: README.md
 
@@ -196,7 +196,7 @@ Properties of the output dictionary:
 | Property  | Description |
 |:------------|:------------------------------------------------|
 | `function`      |   the circuit's  function interface  |
-| `clear` |  circuit destructor function |
+| `clear` |  resets the circuit to its initial state, embedded circuits included |
 | `receive_blocks` |  list of hyperparameters [N,P] per input component  |
 | `send_blocks` |  list of hyperparameters [N,P] per output component  |
 | `nodes` |  internal configuration details  |
@@ -265,7 +265,7 @@ Properties of the output dictionary:
 | `retrieve` | read from memory  |
 | `memorycount` |   memory usage (bits)  |
 | `backend` |   backend version identifier  |
-| `clear` |   destructor function  |
+| `clear` |   reset the memory to its initial state  |
 
 This framework includes multiple, functionally equivalent implementations of the 
 Topological Associative Memory backend.  By default, a performance-optimized  version
@@ -1314,8 +1314,8 @@ The software architecture is built entirely on factory functions. A factory
 takes a configuration (a Python dictionary, or an `Association` in
 Mathematica) and returns a dispatch dictionary: a dictionary of properties and
 functions, typically including the component's `function` and a `clear`
-destructor. State lives in closures inside the factory, captured by the
-returned functions, not in objects. The same pattern runs through all
+method that resets it to its initial state. State lives in closures inside
+the factory, captured by the returned functions, not in objects. The same pattern runs through all
 layers: `Circuit`, components, plugins and the `Memory` backend.
 
 ### No class hierarchies
@@ -1709,6 +1709,9 @@ components.
 The hyperparameters of shared embedded circuits must
 match the parameters of its inbound and outbound slots.
 
+Clearing a circuit also clears its embedded circuits. A shared instance is
+cleared for every circuit that embeds it.
+
 
 ## Local embedded circuits
 
@@ -1789,7 +1792,6 @@ def shared(config):
 
     result = dict(sub)
     result["label"] = name
-    result.pop("clear", None)
 
     return result
 ```
@@ -2114,12 +2116,18 @@ def delay(config):
 
         return tuple(multiset_block_split(Xdec, dims2))
 
+    # Reset to the initial state.
+    def clear():
+        nonlocal Xstate
+        Xstate = []
+
     result = dict(plugin)
 
     result.update({
         "function": f,
         "checks": ["arginp", "argout", "totaldim"],
-        "fill": 13
+        "fill": 13,
+        "clear": clear
     })
     return result
 ```
@@ -3166,6 +3174,14 @@ def temporal(config):
     })
     result.update(M)
 
+    # Reset to the initial state, including the memory.
+    def clear():
+        nonlocal Xstate, Xcontext, learning
+        Xstate, Xcontext, learning = [], [], False
+        M["clear"]()
+
+    result["clear"] = clear
+
     return result
 ```
 
@@ -3773,6 +3789,7 @@ See also: https://creatingintelligence.org/#sparse-holographic-representations
 - Creates a random SHR for each unique token.
 - Decoding is based on the auto-associative pattern matching threshold.
 - Maintains a globally shared lexicon for each hyperparameter combination [N, P].
+  Clearing a circuit erases this lexicon for all circuits that share it.
 
 
 <br>
@@ -3893,6 +3910,7 @@ See also: https://creatingintelligence.org/#sparse-holographic-representations
 - Each encoding draws a random sample of P elements from the category’s block. Repeated encodings of the same category therefore overlap but are not identical.
 - With the default K = floor(N/P), each block holds about P elements, and the encoding is fixed. With a smaller K, the blocks are larger than P, and the encoding varies from call to call.
 - Mappings with identical parameters [N, P, K] are globally shared, enabling encode-decode roundtrips. 
+  Clearing a circuit erases these mappings for all circuits that share them.
 
 <br>
 
@@ -4012,6 +4030,7 @@ See also: https://creatingintelligence.org/#sparse-distributed-representations
 - Uses the auto-associative pattern matching threshold to determine similarity.
 - Assigns and returns bin numbers 1,2,...
 - Maintains a globally shared mapping for each hyperparameter combination [N, P].
+  Clearing a circuit erases this mapping for all circuits that share it.
 
 
 
@@ -4467,7 +4486,10 @@ def Memory(config: dict) -> dict:
         return sum(np.sum(v) for v in mem.values())
 
     def clear():
+        # Reset to the initial state.
+        nonlocal last_matching
         mem.clear()
+        last_matching = []
         
     return  {
         "A_parameters": (NA, PA),
@@ -4634,7 +4656,7 @@ Memory[config_Association] :=
 				]
 			];
 			
-		clear := (mem = <||>;);
+		clear := (mem = <||>; matching = {};);
 		memorycount := Total[Values[mem], 2];
 				
 		<|
@@ -4784,6 +4806,10 @@ Set *Memory_get_matching (Memory*);
 // Clear matching elements from last retrieval
 void Memory_clear_matching (Memory*);
 
+
+//	Reset to the initial state: erase all stored associations and the
+//	matching elements. Keeps hyperparameters, threshold and residual.
+void Memory_clear (Memory*);
 
 //	Destructor
 void Memory_free (Memory*);

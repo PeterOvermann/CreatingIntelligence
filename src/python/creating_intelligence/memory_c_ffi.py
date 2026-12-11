@@ -18,6 +18,7 @@ import numbers
 import os
 import sys
 import importlib.machinery
+import weakref
 from pathlib import Path
 
 def _candidate_paths():
@@ -91,8 +92,24 @@ lib.Memory_clear_matching.restype = None
 lib.Memory_count.argtypes = [ctypes.c_void_p]
 lib.Memory_count.restype = ctypes.c_int64
 
+lib.Memory_clear.argtypes = [ctypes.c_void_p]
+lib.Memory_clear.restype = None
+
 lib.Memory_free.argtypes = [ctypes.c_void_p]
 lib.Memory_free.restype = None
+
+
+class _Handle:
+    """Owns one C Memory object and frees it when garbage collected.
+
+    Every closure returned by Memory() references the handle, so the C object
+    lives exactly as long as any of them is reachable.
+    """
+    __slots__ = ("ptr", "__weakref__")
+
+    def __init__(self, ptr):
+        self.ptr = ptr
+        weakref.finalize(self, lib.Memory_free, ptr)
 
 lib.Memory_write.argtypes = [ctypes.c_void_p, ctypes.POINTER(CSet), ctypes.POINTER(CSet)]
 lib.Memory_write.restype = None
@@ -105,8 +122,10 @@ def Memory(config: dict) -> dict:
     NB, PB = config["B_parameters"] 
     
     # Construct the underlying C memory object.
-    M = lib.Memory_new(NA, PA, NB, PB)
-    
+    # The handle frees it when this memory is garbage collected.
+    handle = _Handle(lib.Memory_new(NA, PA, NB, PB))
+    M = handle.ptr
+
     # Push user-defined threshold scaling if provided.
     if config.get("threshold") is not None:
         scaled_threshold = round(config.get("threshold") * PA)
@@ -147,11 +166,11 @@ def Memory(config: dict) -> dict:
         if len(A) > 0 and len(B) > 0: 
             cset_A, _ref_A = _make_cset(A, NA)
             cset_B, _ref_B = _make_cset(B, NB)
-            lib.Memory_write(M, ctypes.byref(cset_A), ctypes.byref(cset_B)) 
+            lib.Memory_write(handle.ptr, ctypes.byref(cset_A), ctypes.byref(cset_B)) 
 
     def retrieve(A):
         if len(A) == 0: 
-            lib.Memory_clear_matching(M)
+            lib.Memory_clear_matching(handle.ptr)
             return []
             
         cset_A, _ref_A = _make_cset(A, NA)
@@ -161,7 +180,7 @@ def Memory(config: dict) -> dict:
         cset_Y = CSet(a=ctypes.cast(Y_arr, ctypes.POINTER(ctypes.c_int)), n=NB, p=0)
         
         # Memory_read returns a pointer to the populated result Set.
-        res_ptr = lib.Memory_read(M, ctypes.byref(cset_A), ctypes.byref(cset_Y)) 
+        res_ptr = lib.Memory_read(handle.ptr, ctypes.byref(cset_A), ctypes.byref(cset_Y)) 
         
         if not res_ptr:
             return []
@@ -172,14 +191,15 @@ def Memory(config: dict) -> dict:
     def matching():
         # Matching elements from the last retrieval. Empty upon
         # initialization and after a failed retrieval.
-        X = lib.Memory_get_matching(M).contents
+        X = lib.Memory_get_matching(handle.ptr).contents
         return [X.a[i] + 1 for i in range(X.p)]
 
     def memorycount():
-        return lib.Memory_count(M)
+        return lib.Memory_count(handle.ptr)
 
     def clear():
-        lib.Memory_free(M) 
+        # Reset to the initial state; the memory stays usable.
+        lib.Memory_clear(handle.ptr)
 
     return  {
         "A_parameters": (NA, PA),

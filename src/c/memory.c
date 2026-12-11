@@ -609,22 +609,42 @@ void Memory_clear_matching (Memory *self)
 	}
 
 
-void Memory_free (Memory *self)
+//	Release all pages and bit vectors, leaving the page table empty (all NULL),
+//	as allocated by Memory_new.
+
+static void memory_release (byte ***m)
 	{
-	byte*** m = self->M;
 	for (int i = 0; i < PAGE_COUNT; i++)
 		if (m[i])
 			{
 			// Free all the individual byte arrays (Level 3) inside this page
-			for (int j = 0; j < PAGE_SIZE; j++) 
+			for (int j = 0; j < PAGE_SIZE; j++)
 				{
 				if (m[i][j]) free(m[i][j]);
 				}
 			// Now free the page itself (Level 2)
 			free(m[i]);
-			}	
-			
+			m[i] = NULL;
+			}
+	}
+
+
+//	Reset to the state after Memory_new: no stored associations, no matching
+//	elements. Hyperparameters, threshold and residual are kept. The object
+//	stays valid; use Memory_free to destroy it.
+
+void Memory_clear (Memory *self)
+	{
+	memory_release(self->M);
+	Memory_clear_matching(self);
+	}
+
+
+void Memory_free (Memory *self)
+	{
+	memory_release(self->M);
 	free(self->M);
+	Set_free(self->X);
 	free(self);
 	}
 

@@ -18,6 +18,7 @@ See also: https://creatingintelligence.org/#sparse-holographic-representations
 - Creates a random SHR for each unique token.
 - Decoding is based on the auto-associative pattern matching threshold.
 - Maintains a globally shared lexicon for each hyperparameter combination [N, P].
+  Clearing a circuit erases this lexicon for all circuits that share it.
 
 
 <br>

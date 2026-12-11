@@ -673,12 +673,18 @@ def delay(config):
 
         return tuple(multiset_block_split(Xdec, dims2))
 
+    # Reset to the initial state.
+    def clear():
+        nonlocal Xstate
+        Xstate = []
+
     result = dict(plugin)
 
     result.update({
         "function": f,
         "checks": ["arginp", "argout", "totaldim"],
-        "fill": 13
+        "fill": 13,
+        "clear": clear
     })
     return result
     
@@ -988,174 +994,15 @@ def temporal(config):
     })
     result.update(M)
 
-    return result
-    
+    # Reset to the initial state, including the memory.
+    def clear():
+        nonlocal Xstate, Xcontext, learning
+        Xstate, Xcontext, learning = [], [], False
+        M["clear"]()
 
-def chunker(config):
-    """
-    
-    EXPERIMENTAL
-    
-    Chunking memory component (port of chunker.m).
-    Same temporal integration as "temporal", but emits the chunk instead of
-    the prediction. Each input is integrated into the state, and the next
-    input is predicted from the state. The chunk closes as soon as its
-    continuation is open: when the prediction is not a single item (empty
-    or a superposition), or when the state holds capacity items, the state
-    is sent as the completed chunk, including the current input, and the
-    next input starts a new chunk. A completed chunk is thus sent one step
-    before the input that would have contradicted the prediction. If an
-    input contradicts a single-item prediction (a surprise), the state is
-    sent as the completed chunk without the input, and the input starts
-    the new chunk. The first item of a chunk enters through a fixed
-    permutation of its own (the start route), so that no chunk code is
-    contained in a longer one. With latch (default), empty input gives
-    empty output and leaves the component unchanged (event-driven). Without
-    latch, empty input skips the surprise test and goes to the update rule;
-    the rest of the step is unchanged.
-    """
-    plugin_factory = config.get("plugin", permutation)
-
-    if isinstance(plugin_factory, str):
-        import sys
-        plugin_factory = getattr(
-            sys.modules[__name__],
-            plugin_factory,
-            permutation)
-
-    plugin = plugin_factory(config)
-
-    receive_blocks = config.get("receive_blocks", [])
-    dims = [b[0] for b in receive_blocks]
-
-    params = [sum(b[0] for b in receive_blocks), sum(b[1]
-                                                     for b in receive_blocks)]
-    pop = params[1] if len(params) > 1 else 0
-
-    # Start route: the first item of a chunk enters through its own fixed
-    # permutation, so that no chunk code is contained in a longer one
-    sigma = rng.choice(
-        range(1, params[0] + 1),
-        size=params[0],
-        replace=False).tolist() if params[0] > 0 else []
-
-    def start(x):
-        return sorted((1 if i > 0 else -1) * sigma[abs(i) - 1]
-                      for i in x if i != 0)
-
-
-    # Limit size of query pattern, relative to pop.
-    # Default: total input dimension (no limit).
-    if "rate_limit" in config:
-        absratelimit = round(pop * config["rate_limit"])
-    else:
-        absratelimit = sum(dims)
-
-    # Pre-integration decay (leak rate)
-    decay = config.get("decay", 0.0)
-    # Temporal capacity
-    capacity_factor = config.get("capacity", 1.0)
-    abscapacity = round(capacity_factor * pop)
-    # Proportional stochastic subsampling for memory query
-    decimation = config.get("decimate", 1.0)
-    # Latch: empty input leaves the component unchanged
-    latch = config.get("latch", True)
-
-    # Memory with identical input and output parameters
-    m_config = dict(config)
-    m_config.update({
-        "A_parameters": params,
-        "B_parameters": params
-    })
-
-    M = Memory(m_config)
-    # Xstate: the open chunk (empty: none). Xkey: the state the last
-    # prediction was made from, the key for learning the next input.
-    Xstate = []
-    Xkey = []
-    prediction = []
-
-    def f(*blocks):
-        nonlocal Xstate, Xkey, prediction
-        chunk = []
-        X = multiset_block_join(list(blocks), dims)
-
-        # Latch: empty input gives empty output, no learning, no state update
-        if not X and latch:
-            return tuple(multiset_block_split([], dims))
-
-        # Rate limiting equally applies to positive and negative elements
-        if len(X) > absratelimit:
-            X = sorted(
-                rng.choice(
-                    X,
-                    size=absratelimit,
-                    replace=False).tolist())
-
-        # Pre-integration stochastic decay
-        if decay > 0.0:
-            keep_size = math.floor((1.0 - decay) * len(Xstate))
-            Xstate = sorted(
-                rng.choice(
-                    Xstate,
-                    size=keep_size,
-                    replace=False).tolist())
-
-        Xnormal = resolve_normal(X)
-
-        # Always learn.
-        M["store"](Xkey, Xnormal)
-
-        if not Xstate or (X and list(prediction) != Xnormal):
-            # No open chunk, or a surprise (the input contradicts a
-            # single-item prediction): emit the open chunk, if any, without
-            # the input, and start a new chunk with the input. Empty input
-            # (only without latch) is never a surprise: it goes to the
-            # update rule
-            chunk = resolve_normal(Xstate)
-            Xstate = start(X)
-        else:
-            # Temporal integration via update rules
-            Xstate = plugin["updaterule"](X, Xstate)
-
-        # Proportional multiset subsampling applied to the integrated state,
-        # to break symmetry during retrieval
-        Xdec = Xstate
-        if decimation < 1.0:
-            sample_size = math.floor(decimation * len(Xdec))
-            Xdec = sorted(
-                rng.choice(
-                    Xdec,
-                    size=sample_size,
-                    replace=False).tolist())
-
-        # Predict next token
-        prediction = M["retrieve"](resolve_normal(Xdec))
-        Xkey = resolve_normal(Xstate)
-
-        # Open continuation (not a single item) or capacity reached: emit
-        # the chunk including the input; the next input starts a new chunk.
-        # Not in a step that already emitted a chunk (surprise); then the
-        # new one-item chunk closes at the next input.
-        if not chunk and (len(prediction) != pop
-                          or len(Xstate) >= abscapacity):
-            chunk = resolve_normal(Xstate)
-            Xstate = []
-
-        return tuple(multiset_block_split(chunk, dims))
-
-    result = dict(plugin)
-    result.update({
-        "function": f,
-        "label": "[" + plugin.get("label", "") + "]",
-        "checks": ["arginp", "argout", "ident"],
-        "shape": "square", "fill": 14
-    })
-    result.update(M)
+    result["clear"] = clear
 
     return result
-
-
 
 
 def associator(config):
@@ -1356,6 +1203,14 @@ def predictor(config):
         "shape": "square", "fill": 11, "size": 18, "label": "▶▶"
     }
     result.update(M)
+
+    # Reset to the initial state, including the memory.
+    def clear():
+        nonlocal X, prediction
+        X, prediction = [], []
+        M["clear"]()
+
+    result["clear"] = clear
     return result
     
     
@@ -1462,7 +1317,6 @@ def shared(config):
 
     result = dict(sub)
     result["label"] = name
-    result.pop("clear", None)
 
     return result
 
@@ -2185,11 +2039,17 @@ def Circuit(expr):
         fig.savefig(filename, dpi=300, bbox_inches='tight')
         
         
+    # Reset to the initial state: nodes (embedded circuits included),
+    # clock, and slot buffers. Keep the slot keys, as after compilation.
     def clear():
+        nonlocal tick, currentstate, nextstate
         for node in nodes.values():
             c = node.get("clear")
             if callable(c):
                 c()
+        tick = 0
+        currentstate = {slot: [] for slot in currentstate}
+        nextstate = {}
 
     dispatch = {
         "function": f,

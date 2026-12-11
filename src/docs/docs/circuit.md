@@ -69,6 +69,9 @@ components.
 The hyperparameters of shared embedded circuits must
 match the parameters of its inbound and outbound slots.
 
+Clearing a circuit also clears its embedded circuits. A shared instance is
+cleared for every circuit that embeds it.
+
 
 ## Local embedded circuits
 

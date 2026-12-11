@@ -230,6 +230,8 @@ class="sidebar-icon">π</span>permutation</a></li>
         <p><img width="240" alt="image" src="img/circuit_shared.png"><br></p>
         <p>The hyperparameters of shared embedded circuits must match
         the parameters of its inbound and outbound slots.</p>
+        <p>Clearing a circuit also clears its embedded circuits. A
+        shared instance is cleared for every circuit that embeds it.</p>
         <h2 id="local-embedded-circuits">Local embedded circuits</h2>
         <p>Using the <code>file</code> plugin, the <code>circuit</code>
         component imports a JSON circuit description and embeds a local
@@ -298,9 +300,8 @@ class="sidebar-icon">π</span>permutation</a></li>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    result <span class="op">=</span> <span class="bu">dict</span>(sub)</span>
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    result[<span class="st">&quot;label&quot;</span>] <span class="op">=</span> name</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    result.pop(<span class="st">&quot;clear&quot;</span>, <span class="va">None</span>)</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result</span></code></pre></div>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result</span></code></pre></div>
         <div class="sourceCode" id="cb6"><pre
         class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> <span class="bu">file</span>(config):</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    file_path <span class="op">=</span> config.get(<span class="st">&quot;name&quot;</span>)</span>

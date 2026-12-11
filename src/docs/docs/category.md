@@ -21,6 +21,7 @@ See also: https://creatingintelligence.org/#sparse-holographic-representations
 - Each encoding draws a random sample of P elements from the category’s block. Repeated encodings of the same category therefore overlap but are not identical.
 - With the default K = floor(N/P), each block holds about P elements, and the encoding is fixed. With a smaller K, the blocks are larger than P, and the encoding varies from call to call.
 - Mappings with identical parameters [N, P, K] are globally shared, enabling encode-decode roundtrips. 
+  Clearing a circuit erases these mappings for all circuits that share them.
 
 <br>
 

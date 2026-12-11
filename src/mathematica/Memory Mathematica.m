@@ -134,7 +134,7 @@ Memory[config_Association] :=
 				]
 			];	
   		
-		clear := (mem = <||>;);
+		clear := (mem = <||>; matching = {};);
 		memorycount := Total[Values[mem], 2];
 				
 		<|

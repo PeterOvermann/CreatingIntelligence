@@ -399,8 +399,8 @@ The software architecture is built entirely on factory functions. A factory
 takes a configuration (a Python dictionary, or an `Association` in
 Mathematica) and returns a dispatch dictionary: a dictionary of properties and
 functions, typically including the component's `function` and a `clear`
-destructor. State lives in closures inside the factory, captured by the
-returned functions, not in objects. The same pattern runs through all
+method that resets it to its initial state. State lives in closures inside
+the factory, captured by the returned functions, not in objects. The same pattern runs through all
 layers: `Circuit`, components, plugins and the `Memory` backend.
 
 ### No class hierarchies

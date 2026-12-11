@@ -75,6 +75,7 @@ libmemory_ext = Extension(
         "Memory_get_matching",
         "Memory_clear_matching",
         "Memory_count",
+        "Memory_clear",
         "Memory_free",
         "Memory_write",
         "Memory_read"
